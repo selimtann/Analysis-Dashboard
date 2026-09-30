@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Kullanıcı Yönetimi</title>
+
+    <style>
+        :root {
+            --primary: #b43b79;
+            --primary-dark: #963064;
+            --primary-light: #f8eaf1;
+
+            --dark: #2c1834;
+            --text: #342a37;
+            --muted: #746a78;
+
+            --surface: #ffffff;
+            --border: #e8e1e9;
+
+            --success: #20845a;
+            --success-light: #e8f6ef;
+
+            --danger: #c3424f;
+            --danger-light: #fbecee;
+
+            --warning: #9a6b20;
+            --warning-light: #fff6df;
+
+            --info: #3568a8;
+            --info-light: #eaf2fc;
+
+            --shadow: 0 8px 24px rgba(44, 24, 52, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            background:
+                    radial-gradient(
+                            circle at 16% 18%,
+                            rgba(180, 59, 121, 0.36),
+                            transparent 44%
+                    ),
+                    linear-gradient(
+                            135deg,
+                            #1d0b2e,
+                            #5a1b5f
+                    );
+
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .top-bar {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar-content {
+            width: 90%;
+            max-width: 1320px;
+            min-height: 76px;
+            margin: 0 auto;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            color: var(--dark);
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-link {
+            min-height: 42px;
+            padding: 10px 16px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--dark);
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .header-link:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .header-link.primary {
+            border-color: var(--primary);
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .header-link.primary:hover {
+            border-color: var(--primary-dark);
+            background-color: var(--primary-dark);
+            color: white;
+        }
+
+        .page {
+            width: 90%;
+            max-width: 1320px;
+            margin: 42px auto;
+        }
+
+        .panel {
+            padding: 42px;
+
+            border: 1px solid var(--border);
+            border-radius: 12px;
+
+            background-color: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .section-label {
+            margin-bottom: 12px;
+
+            color: var(--primary);
+
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 24px;
+
+            margin-bottom: 30px;
+        }
+
+        .title {
+            margin: 0;
+
+            color: var(--dark);
+
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .description {
+            max-width: 760px;
+            margin: 12px 0 0;
+
+            color: var(--muted);
+
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .summary-box {
+            min-width: 165px;
+            padding: 16px 20px;
+
+            border: 1px solid var(--border);
+            border-radius: 9px;
+
+            background-color: var(--primary-light);
+
+            text-align: center;
+        }
+
+        .summary-number {
+            display: block;
+
+            color: var(--primary);
+
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .summary-label {
+            display: block;
+            margin-top: 4px;
+
+            color: var(--muted);
+
+            font-size: 13px;
+        }
+
+        .alert {
+            margin-bottom: 22px;
+            padding: 14px 16px;
+
+            border-radius: 8px;
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .alert-success {
+            border: 1px solid rgba(32, 132, 90, 0.30);
+
+            background-color: var(--success-light);
+            color: var(--success);
+        }
+
+        .alert-error {
+            border: 1px solid rgba(195, 66, 79, 0.35);
+
+            background-color: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .user-table {
+            width: 100%;
+            min-width: 1280px;
+
+            border-collapse: collapse;
+            background-color: var(--surface);
+        }
+
+        .user-table thead {
+            background-color: #faf8fb;
+        }
+
+        .user-table th {
+            padding: 16px 18px;
+
+            border-bottom: 1px solid var(--border);
+
+            color: var(--muted);
+
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .user-table td {
+            padding: 18px;
+
+            border-bottom: 1px solid var(--border);
+
+            color: var(--text);
+
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .user-table tbody tr:hover {
+            background-color: #fcf9fb;
+        }
+
+        .user-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .username {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .full-name {
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .role-badge,
+        .status-badge {
+            min-width: 88px;
+            padding: 7px 12px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 999px;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .role-admin {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .role-user {
+            background-color: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .role-api {
+            background-color: var(--info-light);
+            color: var(--info);
+        }
+
+        .status-active {
+            background-color: var(--success-light);
+            color: var(--success);
+        }
+
+        .status-disabled {
+            background-color: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .date-value {
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-link,
+        .status-button,
+        .current-user-label {
+            min-width: 90px;
+            min-height: 38px;
+            padding: 8px 13px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 7px;
+
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .edit-link {
+            border: 1px solid rgba(53, 104, 168, 0.35);
+
+            background-color: var(--info-light);
+            color: var(--info);
+        }
+
+        .edit-link:hover {
+            border-color: var(--info);
+            background-color: var(--info);
+            color: white;
+        }
+
+        .password-link {
+            border: 1px solid rgba(154, 107, 32, 0.35);
+            background-color: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .password-link:hover {
+            border-color: var(--warning);
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .status-form {
+            margin: 0;
+        }
+
+        .status-button {
+            cursor: pointer;
+
+            transition:
+                    border-color 0.2s ease,
+                    background-color 0.2s ease,
+                    color 0.2s ease;
+        }
+
+        .disable-button {
+            border: 1px solid rgba(195, 66, 79, 0.35);
+
+            background-color: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .disable-button:hover {
+            border-color: var(--danger);
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .enable-button {
+            border: 1px solid rgba(32, 132, 90, 0.35);
+
+            background-color: var(--success-light);
+            color: var(--success);
+        }
+
+        .enable-button:hover {
+            border-color: var(--success);
+            background-color: var(--success);
+            color: white;
+        }
+
+        .current-user-label {
+            border: 1px solid var(--border);
+
+            background-color: #faf8fb;
+            color: var(--muted);
+        }
+
+        .empty-message {
+            padding: 30px;
+
+            border: 1px dashed var(--border);
+            border-radius: 9px;
+
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 760px) {
+            .top-bar-content {
+                min-height: 110px;
+                gap: 16px;
+                flex-direction: column;
+                justify-content: center;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .panel {
+                padding: 24px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .summary-box {
+                width: 100%;
+            }
+
+            .title {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top-bar">
+
+    <div class="top-bar-content">
+
+        <div class="brand">
+            Analysis Dashboard — Admin
+        </div>
+
+        <div class="header-actions">
+
+            <a class="header-link primary"
+               th:href="@{/admin/users/create}">
+                Yeni Kullanıcı
+            </a>
+
+            <a class="header-link"
+               th:href="@{/}">
+                Ana Sayfa
+            </a>
+
+            <a class="header-link"
+               th:href="@{/admin}">
+                Admin Paneli
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<main class="page">
+
+    <section class="panel">
+
+        <div class="section-label">
+            Kullanıcı Yönetimi
+        </div>
+
+        <div class="page-header">
+
+            <div>
+
+                <h1 class="title">
+                    Kullanıcı Listesi
+                </h1>
+
+                <p class="description">
+                    Sisteme kayıtlı ADMIN, USER ve API_USER hesaplarını;
+                    rollerini, durumlarını ve yönetim işlemlerini görüntüleyebilirsiniz.
+                </p>
+
+            </div>
+
+            <div class="summary-box">
+
+                <span class="summary-number"
+                      th:text="${userCount}">
+                    0
+                </span>
+
+                <span class="summary-label">
+                    Toplam Kullanıcı
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-success"
+             th:if="${successMessage != null}"
+             th:text="${successMessage}">
+            İşlem başarıyla tamamlandı.
+        </div>
+
+        <div class="alert alert-error"
+             th:if="${errorMessage != null}"
+             th:text="${errorMessage}">
+            İşlem gerçekleştirilemedi.
+        </div>
+
+        <div class="table-container"
+             th:if="${users != null and !users.isEmpty()}">
+
+            <table class="user-table">
+
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Kullanıcı Adı</th>
+                    <th>Ad Soyad</th>
+                    <th>Rol</th>
+                    <th>Hesap Durumu</th>
+                    <th>Oluşturulma Tarihi</th>
+                    <th>İşlemler</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="user : ${users}">
+
+                    <td th:text="${user.id}">
+                        1
+                    </td>
+
+                    <td>
+                        <span class="username"
+                              th:text="${user.username}">
+                            admin
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="full-name"
+                              th:text="${user.fullName}">
+                            Kullanıcı
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="role-badge"
+                              th:classappend="${user.role.name() == 'ADMIN'
+                                    ? 'role-admin'
+                                    : (user.role.name() == 'API_USER'
+                                        ? 'role-api'
+                                        : 'role-user')}"
+                              th:text="${user.role}">
+                            USER
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${user.enabled
+                                    ? 'status-active'
+                                    : 'status-disabled'}"
+                              th:text="${user.enabled
+                                    ? 'AKTİF'
+                                    : 'PASİF'}">
+                            AKTİF
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="date-value"
+                              th:text="${user.createdAt != null
+                                    ? #temporals.format(
+                                        user.createdAt,
+                                        'dd.MM.yyyy HH:mm:ss'
+                                      )
+                                    : '-'}">
+                            -
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <div class="action-group">
+
+                            <a class="action-link edit-link"
+                               th:href="@{/admin/users/{userId}/edit(
+                                    userId=${user.id}
+                               )}">
+                                Düzenle
+                            </a>
+
+                            <a class="action-link password-link"
+                               th:href="@{/admin/users/{userId}/reset-password(
+                                    userId=${user.id}
+                               )}">
+                                Şifre Sıfırla
+                            </a>
+
+                            <span class="current-user-label"
+                                  th:if="${user.username == currentUsername}">
+                                Kendi Hesabınız
+                            </span>
+
+                            <form class="status-form"
+                                  th:if="${user.username != currentUsername}"
+                                  th:action="@{/admin/users/{userId}/toggle-status(
+                                        userId=${user.id}
+                                  )}"
+                                  method="post">
+
+                                <button class="status-button"
+                                        th:classappend="${user.enabled
+                                            ? 'disable-button'
+                                            : 'enable-button'}"
+                                        type="submit"
+                                        th:text="${user.enabled
+                                            ? 'Pasif Yap'
+                                            : 'Aktif Yap'}">
+                                    Pasif Yap
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="empty-message"
+           th:if="${users == null or users.isEmpty()}">
+            Sistemde kayıtlı kullanıcı bulunamadı.
+        </p>
+
+    </section>
+
+</main>
+
+</body>
+</html>

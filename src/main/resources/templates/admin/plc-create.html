@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Yeni PLC Oluştur</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                    linear-gradient(
+                            135deg,
+                            #1d0b2e,
+                            #5a1b5f
+                    );
+            font-family: Arial, Helvetica, sans-serif;
+            color: #342a37;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .top-bar {
+            min-height: 76px;
+            padding: 0 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            background-color: white;
+        }
+
+        .brand {
+            color: #2c1834;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header-link {
+            padding: 11px 16px;
+            border: 1px solid #e8e1e9;
+            border-radius: 7px;
+            color: #2c1834;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .header-link:hover {
+            border-color: #b43b79;
+            background-color: #f8eaf1;
+            color: #b43b79;
+        }
+
+        .page {
+            width: 90%;
+            max-width: 760px;
+            margin: 42px auto;
+        }
+
+        .panel {
+            padding: 42px;
+            border-radius: 12px;
+            background-color: white;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+        }
+
+        .section-label {
+            margin-bottom: 10px;
+            color: #b43b79;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            color: #2c1834;
+            font-size: 36px;
+        }
+
+        .description {
+            margin: 12px 0 30px;
+            color: #746a78;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c1834;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 46px;
+            padding: 11px 13px;
+            border: 1px solid #dcd3df;
+            border-radius: 7px;
+            background-color: white;
+            color: #342a37;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #b43b79;
+            box-shadow: 0 0 0 3px rgba(180, 59, 121, 0.12);
+        }
+
+        input[readonly] {
+            background-color: #f7f5f8;
+            color: #746a78;
+            cursor: not-allowed;
+        }
+
+        .field-error {
+            display: block;
+            margin-top: 7px;
+            color: #c3424f;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .global-error {
+            margin-bottom: 22px;
+            padding: 13px 15px;
+            border: 1px solid #efc6cb;
+            border-radius: 7px;
+            background-color: #fbecee;
+            color: #a93240;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .button {
+            min-height: 44px;
+            padding: 11px 17px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .button-primary {
+            background-color: #b43b79;
+            color: white;
+        }
+
+        .button-primary:hover {
+            background-color: #963064;
+        }
+
+        .button-secondary {
+            border: 1px solid #e8e1e9;
+            background-color: white;
+            color: #2c1834;
+        }
+
+        .button-secondary:hover {
+            border-color: #b43b79;
+            background-color: #f8eaf1;
+            color: #b43b79;
+        }
+
+        .status-help {
+            margin: 8px 0 0;
+            color: #746a78;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 700px) {
+            .top-bar {
+                padding-top: 18px;
+                padding-bottom: 18px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .panel {
+                padding: 26px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .button {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header class="top-bar">
+
+    <div class="brand">
+        Analysis Dashboard — Yeni PLC
+    </div>
+
+    <a class="header-link"
+       th:href="@{/admin/plcs}">
+        PLC Yönetimine Dön
+    </a>
+
+</header>
+
+<main class="page">
+
+    <section class="panel">
+
+        <div class="section-label">
+            PLC Yönetimi
+        </div>
+
+        <h1>Yeni PLC Oluştur</h1>
+
+        <p class="description">
+            Sisteme eklenecek PLC cihazının kimlik, IP adresi
+            ve başlangıç durumunu girin.
+        </p>
+
+        <form th:action="@{/admin/plcs}"
+              th:object="${plcCreateDto}"
+              method="post">
+
+            <div class="global-error"
+                 th:if="${#fields.hasGlobalErrors()}">
+
+                <div th:each="error : ${#fields.globalErrors()}"
+                     th:text="${error}">
+                    PLC oluşturulamadı.
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="plcId">
+                    PLC ID
+                </label>
+
+                <input id="plcId"
+                       type="text"
+                       th:field="*{plcId}"
+                       maxlength="100"
+                       autocomplete="off"
+                       placeholder="Örnek: PLC-TEST-02">
+
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('plcId')}"
+                      th:errors="*{plcId}">
+                    PLC ID hatası
+                </span>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="plcIp">
+                    PLC IP Adresi
+                </label>
+
+                <input id="plcIp"
+                       type="text"
+                       th:field="*{plcIp}"
+                       maxlength="45"
+                       autocomplete="off"
+                       placeholder="Örnek: 192.168.1.201">
+
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('plcIp')}"
+                      th:errors="*{plcIp}">
+                    PLC IP adresi hatası
+                </span>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="status">
+                    PLC Durumu
+                </label>
+
+                <select id="status"
+                        th:field="*{status}">
+
+                    <option value="">
+                        Durum seçin
+                    </option>
+
+                    <option value="ACTIVE">
+                        ACTIVE
+                    </option>
+
+                    <option value="PASSIVE">
+                        PASSIVE
+                    </option>
+
+                    <option value="NOCOMM">
+                        NOCOMM
+                    </option>
+
+                </select>
+
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('status')}"
+                      th:errors="*{status}">
+                    PLC durumu hatası
+                </span>
+
+                <p class="status-help">
+                    Yalnızca ACTIVE, PASSIVE veya NOCOMM
+                    değerlerinden biri kullanılabilir.
+                </p>
+
+            </div>
+
+            <div class="form-actions">
+
+                <a class="button button-secondary"
+                   th:href="@{/admin/plcs}">
+                    İptal
+                </a>
+
+                <button class="button button-primary"
+                        type="submit">
+                    PLC Oluştur
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>

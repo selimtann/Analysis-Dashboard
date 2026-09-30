@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Paneli</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            background:
+                    linear-gradient(
+                            135deg,
+                            #1d0b2e,
+                            #5a1b5f
+                    );
+
+            font-family: Arial, Helvetica, sans-serif;
+            color: #342a37;
+        }
+
+        .top-bar {
+            min-height: 76px;
+            padding: 0 8%;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            background-color: white;
+        }
+
+        .brand {
+            color: #2c1834;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .back-link {
+            padding: 11px 16px;
+
+            border: 1px solid #e8e1e9;
+            border-radius: 7px;
+
+            color: #2c1834;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            border-color: #b43b79;
+            background-color: #f8eaf1;
+            color: #b43b79;
+        }
+
+        .page {
+            width: 90%;
+            max-width: 1200px;
+            margin: 42px auto;
+        }
+
+        .panel {
+            padding: 42px;
+
+            border-radius: 12px;
+
+            background-color: white;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+        }
+
+        .section-label {
+            margin-bottom: 10px;
+
+            color: #b43b79;
+
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+
+            color: #2c1834;
+            font-size: 38px;
+        }
+
+        .description {
+            margin: 0 0 32px;
+
+            color: #746a78;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            padding: 24px;
+
+            border: 1px solid #e8e1e9;
+            border-radius: 10px;
+
+            background-color: #ffffff;
+        }
+
+        .card-title {
+            margin: 0 0 10px;
+
+            color: #2c1834;
+            font-size: 19px;
+        }
+
+        .card-text {
+            margin: 0 0 20px;
+
+            color: #746a78;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .card-button {
+            display: inline-flex;
+            padding: 10px 14px;
+
+            border-radius: 7px;
+
+            background-color: #b43b79;
+            color: white;
+
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 800px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top-bar">
+
+    <div class="brand">
+        Analysis Dashboard — Admin
+    </div>
+
+    <a class="back-link"
+       th:href="@{/}">
+        Ana Sayfaya Dön
+    </a>
+
+</header>
+
+<main class="page">
+
+    <section class="panel">
+
+        <div class="section-label">
+            Yönetim Alanı
+        </div>
+
+        <h1>Admin Paneli</h1>
+
+        <p class="description">
+            Kullanıcı yönetimi, güvenlik kayıtları ve PLC yönetimi
+            bu panel üzerinden gerçekleştirilir.
+        </p>
+
+        <div class="card-grid">
+
+            <article class="card">
+
+                <h2 class="card-title">
+                    Kullanıcı Yönetimi
+                </h2>
+
+                <p class="card-text">
+                    Kullanıcıları listeleyin, yeni kullanıcı
+                    oluşturun ve rollerini yönetin.
+                </p>
+
+                <a class="card-button"
+                   th:href="@{/admin/users}">
+                    Kullanıcıları Gör
+                </a>
+
+            </article>
+
+            <article class="card">
+
+                <h2 class="card-title">
+                    Güvenlik Kayıtları
+                </h2>
+
+                <p class="card-text">
+                    Başarılı ve başarısız girişlerle güvenlik
+                    hareketlerini görüntüleyin.
+                </p>
+
+                <a class="card-button"
+                   th:href="@{/admin/security-logs}">
+                    Kayıtları Gör
+                </a>
+
+            </article>
+
+            <article class="card">
+
+                <h2 class="card-title">
+                    PLC Yönetimi
+                </h2>
+
+                <p class="card-text">
+                    PLC cihazlarını yönetin, yeni PLC oluşturun
+                    ve mevcut PLC bilgilerini güncelleyin.
+                </p>
+
+                <a class="card-button"
+                   th:href="@{/admin/plcs}">
+                    PLC Yönetimine Git
+                </a>
+
+            </article>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
