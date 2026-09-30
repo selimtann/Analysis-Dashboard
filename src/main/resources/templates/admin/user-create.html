@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Yeni Kullanıcı Oluştur</title>
+
+    <style>
+        :root {
+            --primary: #b43b79;
+            --primary-dark: #963064;
+            --primary-light: #f8eaf1;
+
+            --dark: #2c1834;
+            --text: #342a37;
+            --muted: #746a78;
+
+            --surface: #ffffff;
+            --border: #e8e1e9;
+
+            --danger: #c3424f;
+            --danger-light: #fbecee;
+
+            --shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            background:
+                    radial-gradient(
+                            circle at 16% 18%,
+                            rgba(180, 59, 121, 0.36),
+                            transparent 44%
+                    ),
+                    linear-gradient(
+                            135deg,
+                            #1d0b2e,
+                            #5a1b5f
+                    );
+
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .top-bar {
+            min-height: 76px;
+            padding: 0 8%;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            color: var(--dark);
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-link {
+            min-height: 42px;
+            padding: 10px 16px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--dark);
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .header-link:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .page {
+            width: 90%;
+            max-width: 860px;
+            margin: 42px auto;
+        }
+
+        .panel {
+            padding: 42px;
+
+            border-radius: 12px;
+
+            background-color: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .section-label {
+            margin-bottom: 10px;
+
+            color: var(--primary);
+
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .title {
+            margin: 0;
+
+            color: var(--dark);
+
+            font-size: 36px;
+        }
+
+        .description {
+            margin: 12px 0 30px;
+
+            color: var(--muted);
+
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            color: var(--dark);
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            min-height: 46px;
+            padding: 11px 13px;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--text);
+
+            font: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(180, 59, 121, 0.12);
+        }
+
+        .field-error {
+            margin: 0;
+
+            color: var(--danger);
+
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .global-error {
+            margin-bottom: 22px;
+            padding: 14px 16px;
+
+            border: 1px solid rgba(195, 66, 79, 0.35);
+            border-radius: 7px;
+
+            background-color: var(--danger-light);
+            color: var(--danger);
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .checkbox-group {
+            min-height: 46px;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+
+            accent-color: var(--primary);
+        }
+
+        .checkbox-text {
+            color: var(--text);
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-actions {
+            margin-top: 30px;
+            padding-top: 24px;
+
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+
+            border-top: 1px solid var(--border);
+        }
+
+        .cancel-button,
+        .submit-button {
+            min-height: 44px;
+            padding: 11px 18px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 7px;
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .cancel-button {
+            border: 1px solid var(--border);
+
+            background-color: var(--surface);
+            color: var(--dark);
+        }
+
+        .cancel-button:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .submit-button {
+            border: 1px solid var(--primary);
+
+            background-color: var(--primary);
+            color: white;
+
+            cursor: pointer;
+        }
+
+        .submit-button:hover {
+            border-color: var(--primary-dark);
+            background-color: var(--primary-dark);
+        }
+
+        @media (max-width: 700px) {
+            .top-bar {
+                padding: 18px 5%;
+
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+            }
+
+            .panel {
+                padding: 26px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .cancel-button,
+            .submit-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top-bar">
+
+    <div class="brand">
+        Analysis Dashboard — Admin
+    </div>
+
+    <div class="header-actions">
+
+        <a class="header-link"
+           th:href="@{/admin/users}">
+            Kullanıcı Listesi
+        </a>
+
+        <a class="header-link"
+           th:href="@{/admin}">
+            Admin Paneli
+        </a>
+
+    </div>
+
+</header>
+
+<main class="page">
+
+    <section class="panel">
+
+        <div class="section-label">
+            Kullanıcı Yönetimi
+        </div>
+
+        <h1 class="title">
+            Yeni Kullanıcı Oluştur
+        </h1>
+
+        <p class="description">
+            Sisteme giriş yapabilecek yeni bir kullanıcı oluşturun
+            ve kullanıcıya uygun rolü atayın.
+        </p>
+
+        <form th:action="@{/admin/users/create}"
+              th:object="${userCreateDto}"
+              method="post">
+
+            <div class="global-error"
+                 th:if="${#fields.hasGlobalErrors()}">
+
+                <p th:each="error : ${#fields.globalErrors()}"
+                   th:text="${error}">
+                    Kullanıcı oluşturulamadı.
+                </p>
+
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label class="form-label"
+                           for="username">
+                        Kullanıcı Adı
+                    </label>
+
+                    <input class="form-input"
+                           id="username"
+                           type="text"
+                           th:field="*{username}"
+                           autocomplete="off"
+                           placeholder="Örnek: operator1">
+
+                    <p class="field-error"
+                       th:if="${#fields.hasErrors('username')}"
+                       th:errors="*{username}">
+                        Kullanıcı adı hatası
+                    </p>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label class="form-label"
+                           for="fullName">
+                        Ad Soyad
+                    </label>
+
+                    <input class="form-input"
+                           id="fullName"
+                           type="text"
+                           th:field="*{fullName}"
+                           autocomplete="off"
+                           placeholder="Kullanıcının adı ve soyadı">
+
+                    <p class="field-error"
+                       th:if="${#fields.hasErrors('fullName')}"
+                       th:errors="*{fullName}">
+                        Ad soyad hatası
+                    </p>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label class="form-label"
+                           for="password">
+                        Şifre
+                    </label>
+
+                    <input class="form-input"
+                           id="password"
+                           type="password"
+                           th:field="*{password}"
+                           autocomplete="new-password"
+                           placeholder="En az 8 karakter">
+
+                    <p class="field-error"
+                       th:if="${#fields.hasErrors('password')}"
+                       th:errors="*{password}">
+                        Şifre hatası
+                    </p>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label class="form-label"
+                           for="confirmPassword">
+                        Şifre Tekrarı
+                    </label>
+
+                    <input class="form-input"
+                           id="confirmPassword"
+                           type="password"
+                           th:field="*{confirmPassword}"
+                           autocomplete="new-password"
+                           placeholder="Şifreyi tekrar yazın">
+
+                    <p class="field-error"
+                       th:if="${#fields.hasErrors('confirmPassword')}"
+                       th:errors="*{confirmPassword}">
+                        Şifre tekrarı hatası
+                    </p>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label class="form-label"
+                           for="role">
+                        Kullanıcı Rolü
+                    </label>
+
+                    <select class="form-select"
+                            id="role"
+                            th:field="*{role}">
+
+                        <option value="">
+                            Rol seçin
+                        </option>
+
+                        <option th:each="roleOption : ${roles}"
+                                th:value="${roleOption}"
+                                th:text="${roleOption}">
+                            USER
+                        </option>
+
+                    </select>
+
+                    <p class="field-error"
+                       th:if="${#fields.hasErrors('role')}"
+                       th:errors="*{role}">
+                        Rol hatası
+                    </p>
+
+                </div>
+
+                <div class="form-group">
+
+                    <span class="form-label">
+                        Hesap Durumu
+                    </span>
+
+                    <label class="checkbox-group">
+
+                        <input type="checkbox"
+                               th:field="*{enabled}">
+
+                        <span class="checkbox-text">
+                            Kullanıcı aktif olarak oluşturulsun
+                        </span>
+
+                    </label>
+
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <a class="cancel-button"
+                   th:href="@{/admin/users}">
+                    İptal
+                </a>
+
+                <button class="submit-button"
+                        type="submit">
+                    Kullanıcı Oluştur
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>

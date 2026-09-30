@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${isAdmin}
+            ? 'PLC Yönetimi'
+            : 'PLC Listesi'">
+        PLC Listesi
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            background:
+                    linear-gradient(
+                            135deg,
+                            #1d0b2e,
+                            #5a1b5f
+                    );
+
+            font-family: Arial, Helvetica, sans-serif;
+            color: #342a37;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .top-bar {
+            min-height: 76px;
+            padding: 0 8%;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+
+            background-color: white;
+        }
+
+        .brand {
+            color: #2c1834;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-link {
+            padding: 11px 16px;
+
+            border: 1px solid #e8e1e9;
+            border-radius: 7px;
+
+            color: #2c1834;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .header-link:hover,
+        .header-link.active {
+            border-color: #b43b79;
+            background-color: #f8eaf1;
+            color: #b43b79;
+        }
+
+        .page {
+            width: 90%;
+            max-width: 1240px;
+            margin: 42px auto;
+        }
+
+        .panel {
+            padding: 42px;
+
+            border-radius: 12px;
+
+            background-color: white;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+        }
+
+        .section-label {
+            margin-bottom: 10px;
+
+            color: #b43b79;
+
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0;
+
+            color: #2c1834;
+            font-size: 38px;
+        }
+
+        .description {
+            max-width: 720px;
+            margin: 12px 0 0;
+
+            color: #746a78;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .summary-box {
+            min-width: 160px;
+            padding: 16px 20px;
+
+            border: 1px solid #e8e1e9;
+            border-radius: 9px;
+
+            background-color: #f8eaf1;
+            text-align: center;
+        }
+
+        .summary-number {
+            display: block;
+
+            color: #b43b79;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .summary-label {
+            display: block;
+            margin-top: 4px;
+
+            color: #746a78;
+            font-size: 13px;
+        }
+
+        .alert {
+            margin-bottom: 22px;
+            padding: 13px 15px;
+
+            border-radius: 7px;
+
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .alert-success {
+            border: 1px solid #bde4cf;
+            background-color: #e8f6ef;
+            color: #20845a;
+        }
+
+        .alert-error {
+            border: 1px solid #efc6cb;
+            background-color: #fbecee;
+            color: #a93240;
+        }
+
+        .toolbar {
+            margin-bottom: 20px;
+
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 11px 15px;
+
+            border-radius: 7px;
+
+            background-color: #b43b79;
+            color: white;
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .primary-button:hover {
+            background-color: #963064;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+
+            border: 1px solid #e8e1e9;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #faf8fb;
+        }
+
+        th {
+            padding: 16px 18px;
+
+            border-bottom: 1px solid #e8e1e9;
+
+            color: #746a78;
+            font-size: 13px;
+            letter-spacing: 0.4px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 18px;
+
+            border-bottom: 1px solid #e8e1e9;
+
+            font-size: 15px;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #fcf9fb;
+        }
+
+        .plc-id {
+            color: #2c1834;
+            font-weight: 700;
+        }
+
+        .plc-ip {
+            color: #b43b79;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            min-width: 88px;
+            padding: 7px 12px;
+
+            border-radius: 999px;
+
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        .status-active {
+            background-color: #e8f6ef;
+            color: #20845a;
+        }
+
+        .status-passive {
+            background-color: #fbecee;
+            color: #c3424f;
+        }
+
+        .status-nocomm {
+            background-color: #fff6df;
+            color: #9a6b20;
+        }
+
+        .status-unknown {
+            background-color: #f7f5f8;
+            color: #746a78;
+        }
+
+        .status-date {
+            color: #746a78;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .edit-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 8px 12px;
+
+            border: 1px solid #efd5e2;
+            border-radius: 6px;
+
+            background-color: #f8eaf1;
+            color: #b43b79;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .edit-button:hover {
+            border-color: #b43b79;
+            background-color: #b43b79;
+            color: white;
+        }
+
+        .empty-message {
+            padding: 28px;
+
+            border: 1px dashed #e8e1e9;
+            border-radius: 9px;
+
+            background-color: #f7f5f8;
+            color: #746a78;
+
+            text-align: center;
+        }
+
+        @media (max-width: 800px) {
+            .top-bar,
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .top-bar {
+                padding-top: 18px;
+                padding-bottom: 18px;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+            }
+
+            .panel {
+                padding: 26px;
+            }
+
+            .summary-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top-bar">
+
+    <div class="brand"
+         th:text="${isAdmin}
+                ? 'Analysis Dashboard — PLC Yönetimi'
+                : 'Analysis Dashboard — PLC Listesi'">
+        Analysis Dashboard — PLC Listesi
+    </div>
+
+    <div class="header-actions"
+         th:if="${isAdmin}">
+
+        <a class="header-link"
+           th:href="@{/admin}">
+            Admin Paneline Dön
+        </a>
+
+        <a class="header-link"
+           th:href="@{/}">
+            Ana Sayfa
+        </a>
+
+    </div>
+
+    <div class="header-actions"
+         th:unless="${isAdmin}">
+
+        <a class="header-link"
+           th:href="@{/}">
+            Ana Sayfa
+        </a>
+
+        <a class="header-link active"
+           th:href="@{/plcs}">
+            PLC Listesi
+        </a>
+
+        <a class="header-link"
+           th:href="@{/lines}">
+            Line Listesi
+        </a>
+
+    </div>
+
+</header>
+
+<main class="page">
+
+    <section class="panel">
+
+        <div class="section-label"
+             th:text="${isAdmin}
+                    ? 'Sistem Yönetimi'
+                    : 'Cihaz İzleme'">
+            Cihaz İzleme
+        </div>
+
+        <div class="page-header">
+
+            <div>
+
+                <h1 th:text="${isAdmin}
+                        ? 'PLC Yönetimi'
+                        : 'PLC Listesi'">
+                    PLC Listesi
+                </h1>
+
+                <p class="description"
+                   th:if="${isAdmin}">
+                    Sistemde kayıtlı PLC cihazlarını görüntüleyin,
+                    yeni PLC oluşturun ve mevcut PLC bilgilerini
+                    güncelleyin.
+                </p>
+
+                <p class="description"
+                   th:unless="${isAdmin}">
+                    Sistemde kayıtlı PLC cihazlarının IP adreslerini,
+                    güncel durumlarını ve son durum zamanlarını
+                    görüntüleyebilirsiniz.
+                </p>
+
+            </div>
+
+            <div class="summary-box">
+
+                <span class="summary-number"
+                      th:text="${plcCount}">
+                    0
+                </span>
+
+                <span class="summary-label">
+                    Toplam PLC
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-success"
+             th:if="${isAdmin and successMessage != null}"
+             th:text="${successMessage}">
+            İşlem başarıyla tamamlandı.
+        </div>
+
+        <div class="alert alert-error"
+             th:if="${isAdmin and errorMessage != null}"
+             th:text="${errorMessage}">
+            İşlem sırasında bir hata oluştu.
+        </div>
+
+        <div class="toolbar"
+             th:if="${isAdmin}">
+
+            <a class="primary-button"
+               th:href="@{/admin/plcs/new}">
+                Yeni PLC Ekle
+            </a>
+
+        </div>
+
+        <div class="table-container"
+             th:if="${plcList != null and !plcList.isEmpty()}">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>PLC ID</th>
+                    <th>IP Adresi</th>
+                    <th>Durum</th>
+                    <th>Son Durum Tarihi</th>
+
+                    <th th:if="${isAdmin}">
+                        İşlem
+                    </th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="plc : ${plcList}">
+
+                    <td>
+                        <span class="plc-id"
+                              th:text="${plc.plcId}">
+                            PLC ID
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="plc-ip"
+                              th:text="${plc.plcIp}">
+                            192.168.1.181
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${plc.status == 'ACTIVE'}
+                                    ? 'status-active'
+                                    : (${plc.status == 'PASSIVE'}
+                                        ? 'status-passive'
+                                        : (${plc.status == 'NOCOMM'}
+                                            ? 'status-nocomm'
+                                            : 'status-unknown'))"
+                              th:text="${plc.status != null
+                                    ? plc.status
+                                    : 'UNKNOWN'}">
+                            UNKNOWN
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-date"
+                              th:text="${plc.statusDate != null
+                                    ? #temporals.format(
+                                        plc.statusDate,
+                                        'dd.MM.yyyy HH:mm:ss'
+                                      )
+                                    : '-'}">
+                            -
+                        </span>
+                    </td>
+
+                    <td th:if="${isAdmin}">
+
+                        <a class="edit-button"
+                           th:href="@{/admin/plcs/{plcId}/edit(
+                                plcId=${plc.plcId}
+                           )}">
+                            Düzenle
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="empty-message"
+           th:if="${plcList == null or plcList.isEmpty()}">
+            Sistemde kayıtlı PLC bulunamadı.
+        </p>
+
+    </section>
+
+</main>
+
+</body>
+</html>
