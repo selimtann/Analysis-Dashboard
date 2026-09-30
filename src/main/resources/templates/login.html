@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Giriş Yap</title>
+
+    <style>
+        :root {
+            --primary: #b43b79;
+            --primary-dark: #963064;
+            --primary-light: #f8eaf1;
+
+            --dark: #2c1834;
+            --text: #342a37;
+            --muted: #746a78;
+
+            --surface: #ffffff;
+            --border: #e8e1e9;
+
+            --danger: #c3424f;
+            --danger-light: #fbecee;
+
+            --success: #20845a;
+            --success-light: #e8f6ef;
+
+            --warning: #9a6b20;
+            --warning-light: #fff6df;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                    radial-gradient(
+                            circle at 16% 18%,
+                            rgba(180, 59, 121, 0.36),
+                            transparent 44%
+                    ),
+                    linear-gradient(
+                            135deg,
+                            #1d0b2e,
+                            #5a1b5f
+                    );
+
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 42px;
+
+            border-radius: 14px;
+
+            background-color: var(--surface);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .brand {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .brand-mark {
+            width: 12px;
+            height: 38px;
+            margin: 0 auto 14px;
+
+            border-radius: 3px;
+            background-color: var(--primary);
+        }
+
+        .title {
+            margin: 0;
+
+            color: var(--dark);
+            font-size: 30px;
+        }
+
+        .description {
+            margin: 10px 0 0;
+
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .alert {
+            margin-bottom: 20px;
+            padding: 13px 15px;
+
+            border-radius: 7px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .alert-error {
+            border: 1px solid rgba(195, 66, 79, 0.35);
+            background-color: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .alert-success {
+            border: 1px solid rgba(32, 132, 90, 0.35);
+            background-color: var(--success-light);
+            color: var(--success);
+        }
+
+        .alert-warning {
+            border: 1px solid rgba(154, 107, 32, 0.35);
+            background-color: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            color: var(--dark);
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .form-input {
+            width: 100%;
+            min-height: 48px;
+            padding: 11px 13px;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--text);
+
+            font: inherit;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            outline: none;
+
+            box-shadow: 0 0 0 3px rgba(180, 59, 121, 0.12);
+        }
+
+        .login-button {
+            width: 100%;
+            min-height: 48px;
+            margin-top: 8px;
+
+            border: 1px solid var(--primary);
+            border-radius: 7px;
+
+            background-color: var(--primary);
+            color: white;
+
+            font: inherit;
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        .login-button:hover {
+            border-color: var(--primary-dark);
+            background-color: var(--primary-dark);
+        }
+
+        .api-note {
+            margin: 22px 0 0;
+            padding-top: 18px;
+
+            border-top: 1px solid var(--border);
+
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="login-card">
+
+    <div class="brand">
+
+        <div class="brand-mark"></div>
+
+        <h1 class="title">
+            Analysis Dashboard
+        </h1>
+
+        <p class="description">
+            Devam etmek için kullanıcı bilgilerinizle giriş yapın.
+        </p>
+
+    </div>
+
+    <div class="alert alert-error"
+         th:if="${param.error}">
+        Kullanıcı adı veya şifre hatalı ya da hesabınız pasif.
+    </div>
+
+    <div class="alert alert-success"
+         th:if="${param.passwordChanged}">
+        Şifreniz başarıyla değiştirildi.
+        Yeni şifrenizle tekrar giriş yapabilirsiniz.
+    </div>
+
+    <div class="alert alert-success"
+         th:if="${param.logout}">
+        Oturumunuz başarıyla kapatıldı.
+    </div>
+
+    <div class="alert alert-warning"
+         th:if="${param.apiOnly}">
+        API kullanıcıları web paneline giriş yapamaz.
+        Bu hesap yalnızca REST API erişimi için kullanılabilir.
+    </div>
+
+    <form th:action="@{/login}"
+          method="post">
+
+        <div class="form-group">
+
+            <label class="form-label"
+                   for="username">
+                Kullanıcı Adı
+            </label>
+
+            <input class="form-input"
+                   id="username"
+                   name="username"
+                   type="text"
+                   autocomplete="username"
+                   autofocus
+                   required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label class="form-label"
+                   for="password">
+                Şifre
+            </label>
+
+            <input class="form-input"
+                   id="password"
+                   name="password"
+                   type="password"
+                   autocomplete="current-password"
+                   required>
+
+        </div>
+
+        <button class="login-button"
+                type="submit">
+            Giriş Yap
+        </button>
+
+    </form>
+
+    <p class="api-note">
+        API kullanıcıları bu ekranı kullanmaz.
+        API erişimi HTTP Basic üzerinden gerçekleştirilir.
+    </p>
+
+</main>
+
+</body>
+</html>

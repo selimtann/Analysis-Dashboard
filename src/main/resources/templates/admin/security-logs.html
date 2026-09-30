@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Güvenlik Kayıtları</title>
+
+    <style>
+        :root {
+            --primary: #b43b79;
+            --primary-dark: #963064;
+            --primary-light: #f8eaf1;
+
+            --dark: #2c1834;
+            --text: #342a37;
+            --muted: #746a78;
+
+            --surface: #ffffff;
+            --border: #e8e1e9;
+
+            --success: #20845a;
+            --success-light: #e8f6ef;
+
+            --danger: #c3424f;
+            --danger-light: #fbecee;
+
+            --warning: #9a6b20;
+            --warning-light: #fff6df;
+
+            --info: #3568a8;
+            --info-light: #eaf2fc;
+
+            --neutral: #655b69;
+            --neutral-light: #f1eef2;
+
+            --shadow: 0 8px 24px rgba(44, 24, 52, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            background:
+                    radial-gradient(
+                            circle at 16% 18%,
+                            rgba(180, 59, 121, 0.36),
+                            transparent 44%
+                    ),
+                    linear-gradient(
+                            135deg,
+                            #1d0b2e,
+                            #5a1b5f
+                    );
+
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .top-bar {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar-content {
+            width: 90%;
+            max-width: 1320px;
+            min-height: 76px;
+            margin: 0 auto;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            color: var(--dark);
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-link {
+            min-height: 42px;
+            padding: 10px 16px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--dark);
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .header-link:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .page {
+            width: 90%;
+            max-width: 1320px;
+            margin: 42px auto;
+        }
+
+        .panel {
+            padding: 42px;
+
+            border: 1px solid var(--border);
+            border-radius: 12px;
+
+            background-color: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .section-label {
+            margin-bottom: 12px;
+
+            color: var(--primary);
+
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .title {
+            margin: 0;
+
+            color: var(--dark);
+
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .description {
+            max-width: 780px;
+            margin: 12px 0 0;
+
+            color: var(--muted);
+
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .summary-box {
+            min-width: 175px;
+            padding: 16px 20px;
+
+            border: 1px solid var(--border);
+            border-radius: 9px;
+
+            background-color: var(--primary-light);
+
+            text-align: center;
+        }
+
+        .summary-number {
+            display: block;
+
+            color: var(--primary);
+
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .summary-label {
+            display: block;
+            margin-top: 4px;
+
+            color: var(--muted);
+
+            font-size: 13px;
+        }
+
+        .info-box {
+            margin-bottom: 22px;
+            padding: 14px 16px;
+
+            border: 1px solid rgba(53, 104, 168, 0.28);
+            border-radius: 8px;
+
+            background-color: var(--info-light);
+            color: var(--info);
+
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .log-table {
+            width: 100%;
+            min-width: 1180px;
+
+            border-collapse: collapse;
+            background-color: var(--surface);
+        }
+
+        .log-table thead {
+            background-color: #faf8fb;
+        }
+
+        .log-table th {
+            padding: 16px 18px;
+
+            border-bottom: 1px solid var(--border);
+
+            color: var(--muted);
+
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .log-table td {
+            padding: 17px 18px;
+
+            border-bottom: 1px solid var(--border);
+
+            color: var(--text);
+
+            font-size: 14px;
+            line-height: 1.45;
+            vertical-align: middle;
+        }
+
+        .log-table tbody tr:hover {
+            background-color: #fcf9fb;
+        }
+
+        .log-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .event-badge {
+            min-width: 145px;
+            padding: 7px 11px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 999px;
+
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .event-success {
+            background-color: var(--success-light);
+            color: var(--success);
+        }
+
+        .event-danger {
+            background-color: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .event-warning {
+            background-color: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .event-info {
+            background-color: var(--info-light);
+            color: var(--info);
+        }
+
+        .event-neutral {
+            background-color: var(--neutral-light);
+            color: var(--neutral);
+        }
+
+        .username {
+            color: var(--primary);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .muted-value {
+            color: var(--muted);
+        }
+
+        .description-value {
+            min-width: 260px;
+            max-width: 420px;
+        }
+
+        .date-value,
+        .ip-value {
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .empty-message {
+            padding: 34px;
+
+            border: 1px dashed var(--border);
+            border-radius: 9px;
+
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 760px) {
+            .top-bar-content {
+                min-height: 110px;
+
+                flex-direction: column;
+                justify-content: center;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .panel {
+                padding: 24px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .summary-box {
+                width: 100%;
+            }
+
+            .title {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top-bar">
+
+    <div class="top-bar-content">
+
+        <div class="brand">
+            Analysis Dashboard — Admin
+        </div>
+
+        <div class="header-actions">
+
+            <a class="header-link"
+               th:href="@{/admin}">
+                Admin Paneli
+            </a>
+
+            <a class="header-link"
+               th:href="@{/}">
+                Ana Sayfa
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<main class="page">
+
+    <section class="panel">
+
+        <div class="section-label">
+            Sistem Güvenliği
+        </div>
+
+        <div class="page-header">
+
+            <div>
+
+                <h1 class="title">
+                    Güvenlik Kayıtları
+                </h1>
+
+                <p class="description">
+                    Başarılı ve başarısız girişleri, çıkışları,
+                    şifre işlemlerini ve kullanıcı yönetimi
+                    hareketlerini en yeni kayıttan başlayarak görüntüleyin.
+                </p>
+
+            </div>
+
+            <div class="summary-box">
+
+                <span class="summary-number"
+                      th:text="${displayedLogCount}">
+                    0
+                </span>
+
+                <span class="summary-label">
+                    Gösterilen Kayıt
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="info-box">
+            Bu ekran en yeni 100 güvenlik kaydını gösterir.
+            Şifrelerin kendisi hiçbir güvenlik kaydında saklanmaz.
+        </div>
+
+        <div class="table-container"
+             th:if="${securityLogs != null and !securityLogs.isEmpty()}">
+
+            <table class="log-table">
+
+                <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Olay Türü</th>
+                    <th>İşlemi Yapan</th>
+                    <th>Etkilenen Kullanıcı</th>
+                    <th>Açıklama</th>
+                    <th>IP Adresi</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="log : ${securityLogs}">
+
+                    <td>
+                        <span class="date-value"
+                              th:text="${log.createdAt != null
+                                    ? #temporals.format(
+                                        log.createdAt,
+                                        'dd.MM.yyyy HH:mm:ss'
+                                      )
+                                    : '-'}">
+                            -
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="event-badge"
+                              th:classappend="${
+                                    log.eventType.name() == 'LOGIN_SUCCESS'
+                                        ? 'event-success'
+                                        : (
+                                            log.eventType.name() == 'LOGIN_FAILURE'
+                                                ? 'event-danger'
+                                                : (
+                                                    log.eventType.name() == 'LOGOUT'
+                                                        ? 'event-neutral'
+                                                        : (
+                                                            log.eventType.name().contains('PASSWORD')
+                                                                ? 'event-warning'
+                                                                : 'event-info'
+                                                        )
+                                                )
+                                        )
+                              }"
+                              th:text="${log.eventType}">
+                            LOGIN_SUCCESS
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="username"
+                              th:if="${log.actorUsername != null}"
+                              th:text="${log.actorUsername}">
+                            admin
+                        </span>
+
+                        <span class="muted-value"
+                              th:if="${log.actorUsername == null}">
+                            -
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="username"
+                              th:if="${log.targetUsername != null}"
+                              th:text="${log.targetUsername}">
+                            user
+                        </span>
+
+                        <span class="muted-value"
+                              th:if="${log.targetUsername == null}">
+                            -
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="description-value"
+                              th:text="${log.description}">
+                            Güvenlik olayı açıklaması
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="ip-value"
+                              th:text="${log.ipAddress != null
+                                    ? log.ipAddress
+                                    : '-'}">
+                            -
+                        </span>
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="empty-message"
+           th:if="${securityLogs == null or securityLogs.isEmpty()}">
+            Henüz görüntülenecek güvenlik kaydı bulunmuyor.
+        </p>
+
+    </section>
+
+</main>
+
+</body>
+</html>

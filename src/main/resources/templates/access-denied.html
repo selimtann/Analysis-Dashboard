@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Erişim Reddedildi</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 24px;
+
+            background:
+                    radial-gradient(
+                            circle at 16% 18%,
+                            rgba(180, 59, 121, 0.36),
+                            transparent 44%
+                    ),
+                    linear-gradient(
+                            135deg,
+                            #1d0b2e,
+                            #5a1b5f
+                    );
+
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .error-card {
+            width: 100%;
+            max-width: 620px;
+            padding: 48px;
+
+            border-radius: 14px;
+
+            background-color: white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+            text-align: center;
+        }
+
+        .error-code {
+            display: block;
+            margin-bottom: 12px;
+
+            color: #b43b79;
+
+            font-size: 72px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .error-title {
+            margin: 0 0 14px;
+
+            color: #2c1834;
+
+            font-size: 32px;
+        }
+
+        .error-description {
+            margin: 0 0 30px;
+
+            color: #746a78;
+
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .home-button {
+            min-height: 44px;
+            padding: 11px 20px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 7px;
+
+            background-color: #b43b79;
+            color: white;
+
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .home-button:hover {
+            background-color: #963064;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="error-card">
+
+    <span class="error-code">
+        403
+    </span>
+
+    <h1 class="error-title">
+        Erişim Yetkiniz Yok
+    </h1>
+
+    <p class="error-description">
+        Bu sayfayı görüntülemek için gerekli yetkiye sahip
+        değilsiniz. Bu alan yalnızca admin kullanıcılarına açıktır.
+    </p>
+
+    <a class="home-button"
+       th:href="@{/}">
+        Ana Sayfaya Dön
+    </a>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Line Barkod Detayı</title>
+
+    <style>
+        :root {
+            --primary: #b43b79;
+            --primary-dark: #963064;
+            --primary-light: #f8eaf1;
+
+            --dark: #2c1834;
+            --text: #342a37;
+            --muted: #746a78;
+
+            --background: #f7f5f8;
+            --surface: #ffffff;
+            --border: #e8e1e9;
+
+            --success: #20845a;
+            --success-light: #e8f6ef;
+
+            --danger: #c3424f;
+            --danger-light: #fbecee;
+
+            --warning: #9a6b20;
+            --warning-light: #fff6df;
+
+            --shadow: 0 8px 24px rgba(44, 24, 52, 0.08);
+            --dialog-shadow: 0 24px 70px rgba(44, 24, 52, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            background:
+                    radial-gradient(
+                            circle at 16% 18%,
+                            rgba(180, 59, 121, 0.36) 0,
+                            rgba(180, 59, 121, 0.18) 24%,
+                            transparent 44%
+                    ),
+                    radial-gradient(
+                            circle at 86% 10%,
+                            rgba(150, 48, 100, 0.26) 0,
+                            transparent 34%
+                    ),
+                    linear-gradient(
+                            135deg,
+                            #1d0b2e 0%,
+                            #28113a 48%,
+                            #5a1b5f 100%
+                    );
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        /* Üst menü */
+
+        .top-bar {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar-content {
+            width: 90%;
+            max-width: 1400px;
+            min-height: 76px;
+            margin: 0 auto;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 12px;
+            height: 36px;
+
+            background-color: var(--primary);
+            border-radius: 3px;
+        }
+
+        .brand-title {
+            margin: 0;
+
+            color: var(--dark);
+
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .brand-subtitle {
+            display: block;
+            margin-top: 3px;
+
+            color: var(--muted);
+
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-link {
+            min-height: 42px;
+            padding: 10px 16px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--dark);
+
+            font-size: 14px;
+            font-weight: 600;
+
+            transition:
+                    border-color 0.2s ease,
+                    background-color 0.2s ease,
+                    color 0.2s ease;
+        }
+
+        .header-link:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .header-link.active {
+            border-color: var(--primary);
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Ana içerik */
+
+        .page {
+            width: 90%;
+            max-width: 1400px;
+            margin: 42px auto;
+        }
+
+        .content-panel {
+            padding: 42px;
+
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+
+            box-shadow: var(--shadow);
+        }
+
+        .section-label {
+            margin-bottom: 12px;
+
+            color: var(--primary);
+
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .title {
+            margin: 0;
+
+            color: var(--dark);
+
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .description {
+            max-width: 800px;
+            margin: 12px 0 30px;
+
+            color: var(--muted);
+
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Özet kartları */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            padding: 20px;
+
+            border: 1px solid var(--border);
+            border-radius: 9px;
+
+            background-color: var(--background);
+        }
+
+        .summary-label {
+            display: block;
+            margin-bottom: 8px;
+
+            color: var(--muted);
+
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .summary-value {
+            display: block;
+
+            color: var(--dark);
+
+            font-size: 24px;
+            font-weight: 700;
+
+            word-break: break-word;
+        }
+
+        .summary-value.highlight {
+            color: var(--primary);
+        }
+
+        /* Barkod tablosu */
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .barcode-table {
+            width: 100%;
+            min-width: 1080px;
+
+            border-collapse: collapse;
+            background-color: var(--surface);
+        }
+
+        .barcode-table thead {
+            background-color: #faf8fb;
+        }
+
+        .barcode-table th {
+            padding: 15px 16px;
+
+            border-bottom: 1px solid var(--border);
+
+            color: var(--muted);
+
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .barcode-table td {
+            padding: 16px;
+
+            border-bottom: 1px solid var(--border);
+
+            color: var(--text);
+
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .barcode-table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        .barcode-table tbody tr:hover {
+            background-color: #fcf9fb;
+        }
+
+        .barcode-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .barcode-value {
+            color: var(--dark);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .date-value {
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        /* Durum rozetleri */
+
+        .status-badge {
+            min-width: 90px;
+            padding: 7px 12px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            border-radius: 999px;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+
+        .status-success {
+            background-color: var(--success-light);
+            color: var(--success);
+        }
+
+        .status-error {
+            background-color: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .status-other {
+            background-color: var(--warning-light);
+            color: var(--warning);
+        }
+
+        /* API sonucu butonu */
+
+        .api-button {
+            min-height: 38px;
+            padding: 8px 13px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--primary);
+
+            font-size: 13px;
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition:
+                    border-color 0.2s ease,
+                    background-color 0.2s ease,
+                    color 0.2s ease;
+        }
+
+        .api-button:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        /* API sonuç penceresi */
+
+        .api-dialog {
+            width: min(760px, 90vw);
+            max-height: 80vh;
+            padding: 0;
+
+            border: none;
+            border-radius: 12px;
+
+            background-color: var(--surface);
+            color: var(--text);
+
+            box-shadow: var(--dialog-shadow);
+        }
+
+        .api-dialog::backdrop {
+            background-color: rgba(44, 24, 52, 0.48);
+            backdrop-filter: blur(2px);
+        }
+
+        .dialog-header {
+            padding: 20px 22px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+
+            border-bottom: 1px solid var(--border);
+        }
+
+        .dialog-title-area {
+            min-width: 0;
+        }
+
+        .dialog-label {
+            display: block;
+            margin-bottom: 5px;
+
+            color: var(--primary);
+
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .dialog-title {
+            margin: 0;
+
+            color: var(--dark);
+
+            font-size: 19px;
+            font-weight: 700;
+
+            word-break: break-word;
+        }
+
+        .dialog-close-icon {
+            width: 36px;
+            height: 36px;
+
+            flex-shrink: 0;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--dark);
+
+            font-size: 21px;
+            line-height: 1;
+
+            cursor: pointer;
+
+            transition:
+                    border-color 0.2s ease,
+                    background-color 0.2s ease,
+                    color 0.2s ease;
+        }
+
+        .dialog-close-icon:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .dialog-content {
+            padding: 22px;
+        }
+
+        .api-result {
+            max-height: 420px;
+            margin: 0;
+            padding: 16px;
+
+            overflow: auto;
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+
+            background-color: var(--background);
+            color: var(--text);
+
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.55;
+
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .dialog-actions {
+            padding: 16px 22px;
+
+            display: flex;
+            justify-content: flex-end;
+
+            border-top: 1px solid var(--border);
+        }
+
+        .dialog-close-button {
+            min-height: 40px;
+            padding: 9px 18px;
+
+            border: 1px solid var(--primary);
+            border-radius: 7px;
+
+            background-color: var(--primary);
+            color: white;
+
+            font-size: 14px;
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition:
+                    background-color 0.2s ease,
+                    border-color 0.2s ease;
+        }
+
+        .dialog-close-button:hover {
+            border-color: var(--primary-dark);
+            background-color: var(--primary-dark);
+        }
+
+        /* Boş liste mesajı */
+
+        .empty-message {
+            padding: 30px;
+
+            border: 1px dashed var(--border);
+            border-radius: 9px;
+
+            background-color: var(--background);
+            color: var(--muted);
+
+            font-size: 16px;
+            text-align: center;
+        }
+
+        /* Sayfalama */
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+
+            margin-top: 24px;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .page-button {
+            min-height: 40px;
+            padding: 9px 14px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--dark);
+
+            font-size: 13px;
+            font-weight: 700;
+
+            transition:
+                    border-color 0.2s ease,
+                    background-color 0.2s ease,
+                    color 0.2s ease;
+        }
+
+        .page-button:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .page-info {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .page-info strong {
+            color: var(--primary);
+        }
+
+        /* Alt geri bağlantısı */
+
+        .page-actions {
+            margin-top: 30px;
+            padding-top: 24px;
+
+            border-top: 1px solid var(--border);
+        }
+
+        .back-button {
+            min-height: 44px;
+            padding: 11px 18px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--dark);
+
+            font-size: 15px;
+            font-weight: 700;
+
+            transition:
+                    border-color 0.2s ease,
+                    background-color 0.2s ease,
+                    color 0.2s ease;
+        }
+
+        .back-button:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        @media (max-width: 800px) {
+            .top-bar-content {
+                min-height: 90px;
+            }
+
+            .header-actions {
+                gap: 6px;
+            }
+
+            .header-link {
+                padding: 9px 11px;
+            }
+
+            .page {
+                margin: 24px auto;
+            }
+
+            .content-panel {
+                padding: 24px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .title {
+                font-size: 30px;
+            }
+
+            .pagination {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .back-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top-bar">
+    <div class="top-bar-content">
+
+        <div class="brand">
+            <div class="brand-mark"></div>
+
+            <div>
+                <h1 class="brand-title">
+                    Analysis Dashboard
+
+                    <span class="brand-subtitle">
+                        Line barkod kayıtları
+                    </span>
+                </h1>
+            </div>
+        </div>
+
+        <div class="header-actions">
+
+            <a class="header-link" th:href="@{/}">
+                Ana Sayfa
+            </a>
+
+            <a class="header-link" th:href="@{/plcs}">
+                PLC Listesi
+            </a>
+
+            <a class="header-link active" th:href="@{/lines}">
+                Line Listesi
+            </a>
+
+        </div>
+
+    </div>
+</header>
+
+<main class="page">
+
+    <section class="content-panel">
+
+        <div class="section-label">
+            Barkod İşlem Kayıtları
+        </div>
+
+        <h2 class="title">
+            <span th:text="${line.lineName}">
+                Line
+            </span>
+            Barkod Kayıtları
+        </h2>
+
+        <p class="description">
+            Seçilen üretim hattında işlenen barkod kayıtları,
+            işlem tarihleri ve API sonuçları en yeni kayıttan
+            eski kayda doğru listelenmektedir.
+        </p>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <span class="summary-label">
+                    Line ID
+                </span>
+
+                <span class="summary-value"
+                      th:text="${line.lineId}">
+                    1
+                </span>
+            </div>
+
+            <div class="summary-card">
+                <span class="summary-label">
+                    Line Adı
+                </span>
+
+                <span class="summary-value"
+                      th:text="${line.lineName}">
+                    Line-1
+                </span>
+            </div>
+
+            <div class="summary-card">
+                <span class="summary-label">
+                    Toplam Barkod
+                </span>
+
+                <span class="summary-value highlight"
+                      th:text="${totalItems}">
+                    0
+                </span>
+            </div>
+
+        </div>
+
+        <div class="table-container"
+             th:if="${barcodes != null and !barcodes.isEmpty()}">
+
+            <table class="barcode-table">
+
+                <thead>
+                <tr>
+                    <th>Barkod</th>
+                    <th>Oluşturma Tarihi</th>
+                    <th>Son Durum Tarihi</th>
+                    <th>Durum</th>
+                    <th>API Sonucu</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="barcode, row : ${barcodes}">
+
+                    <td>
+                        <span class="barcode-value"
+                              th:text="${barcode.barcode}">
+                            Barkod
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="date-value"
+                              th:text="${barcode.creDate != null
+                                    ? #temporals.format(
+                                        barcode.creDate,
+                                        'dd.MM.yyyy HH:mm:ss'
+                                      )
+                                    : '-'}">
+                            -
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="date-value"
+                              th:text="${barcode.lastStatusDate != null
+                                    ? #temporals.format(
+                                        barcode.lastStatusDate,
+                                        'dd.MM.yyyy HH:mm:ss'
+                                      )
+                                    : '-'}">
+                            -
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${barcode.status == 'ERROR'}
+                                    ? 'status-error'
+                                    : (${barcode.status == 'SUCCESS'}
+                                        ? 'status-success'
+                                        : 'status-other')">
+
+                            <span class="status-dot"></span>
+
+                            <span th:text="${barcode.status != null
+                                    ? barcode.status
+                                    : 'UNKNOWN'}">
+                                UNKNOWN
+                            </span>
+
+                        </span>
+                    </td>
+
+                    <td>
+                        <button class="api-button"
+                                type="button"
+                                th:attr="data-dialog-id=${'apiDialog-' + row.index}"
+                                onclick="openApiDialog(this)">
+
+                            Sonucu Gör
+                            <span>→</span>
+
+                        </button>
+
+                        <dialog class="api-dialog"
+                                th:id="${'apiDialog-' + row.index}">
+
+                            <div class="dialog-header">
+
+                                <div class="dialog-title-area">
+
+                                    <span class="dialog-label">
+                                        API Sonucu
+                                    </span>
+
+                                    <h3 class="dialog-title"
+                                        th:text="${barcode.barcode}">
+                                        Barkod
+                                    </h3>
+
+                                </div>
+
+                                <button class="dialog-close-icon"
+                                        type="button"
+                                        aria-label="Pencereyi kapat"
+                                        onclick="this.closest('dialog').close()">
+                                    ×
+                                </button>
+
+                            </div>
+
+                            <div class="dialog-content">
+
+                                <pre class="api-result"
+                                     th:text="${barcode.apiResult != null
+                                        ? barcode.apiResult
+                                        : 'API sonucu bulunamadı.'}">
+API sonucu bulunamadı.
+                                </pre>
+
+                            </div>
+
+                            <div class="dialog-actions">
+
+                                <button class="dialog-close-button"
+                                        type="button"
+                                        onclick="this.closest('dialog').close()">
+                                    Kapat
+                                </button>
+
+                            </div>
+
+                        </dialog>
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="empty-message"
+           th:if="${barcodes == null or barcodes.isEmpty()}">
+            Bu line için işlenmiş barkod kaydı bulunamadı.
+        </p>
+
+        <div class="pagination"
+             th:if="${totalPages > 0}">
+
+            <div class="pagination-buttons">
+
+                <a class="page-button"
+                   th:if="${currentPage > 0}"
+                   th:href="@{/lines/{lineId}(
+                        lineId=${line.lineId},
+                        page=0,
+                        size=${pageSize}
+                   )}">
+                    İlk Sayfa
+                </a>
+
+                <a class="page-button"
+                   th:if="${barcodePage.hasPrevious()}"
+                   th:href="@{/lines/{lineId}(
+                        lineId=${line.lineId},
+                        page=${currentPage - 1},
+                        size=${pageSize}
+                   )}">
+                    ← Önceki
+                </a>
+
+                <a class="page-button"
+                   th:if="${barcodePage.hasNext()}"
+                   th:href="@{/lines/{lineId}(
+                        lineId=${line.lineId},
+                        page=${currentPage + 1},
+                        size=${pageSize}
+                   )}">
+                    Sonraki →
+                </a>
+
+                <a class="page-button"
+                   th:if="${currentPage < totalPages - 1}"
+                   th:href="@{/lines/{lineId}(
+                        lineId=${line.lineId},
+                        page=${totalPages - 1},
+                        size=${pageSize}
+                   )}">
+                    Son Sayfa
+                </a>
+
+            </div>
+
+            <div class="page-info">
+                Sayfa
+
+                <strong th:text="${currentPage + 1}">
+                    1
+                </strong>
+
+                /
+
+                <strong th:text="${totalPages}">
+                    1
+                </strong>
+
+                — Toplam
+
+                <strong th:text="${totalItems}">
+                    0
+                </strong>
+
+                kayıt
+            </div>
+
+        </div>
+
+        <div class="page-actions">
+
+            <a class="back-button" th:href="@{/lines}">
+                ← Line Listesine Dön
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    function openApiDialog(button) {
+        const dialogId = button.dataset.dialogId;
+        const dialog = document.getElementById(dialogId);
+
+        if (dialog && typeof dialog.showModal === "function") {
+            dialog.showModal();
+        }
+    }
+</script>
+
+</body>
+</html>

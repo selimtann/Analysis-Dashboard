@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Analysis Dashboard</title>
+
+    <style>
+        :root {
+            --primary: #b43b79;
+            --primary-dark: #963064;
+            --primary-light: #f8eaf1;
+
+            --dark: #2c1834;
+            --text: #342a37;
+            --muted: #746a78;
+
+            --background: #28113a;
+            --background-deep: #1d0b2e;
+            --background-accent: #5a1b5f;
+            --surface: #ffffff;
+            --border: #e8e1e9;
+
+            --success: #20845a;
+            --success-light: #e8f6ef;
+
+            --shadow: 0 8px 24px rgba(44, 24, 52, 0.08);
+            --card-shadow: 0 12px 30px rgba(44, 24, 52, 0.07);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            background:
+                    radial-gradient(
+                            circle at 16% 18%,
+                            rgba(180, 59, 121, 0.36) 0,
+                            rgba(180, 59, 121, 0.18) 24%,
+                            transparent 44%
+                    ),
+                    radial-gradient(
+                            circle at 86% 10%,
+                            rgba(150, 48, 100, 0.26) 0,
+                            transparent 34%
+                    ),
+                    linear-gradient(
+                            135deg,
+                            var(--background-deep) 0%,
+                            var(--background) 48%,
+                            var(--background-accent) 100%
+                    );
+            background-attachment: fixed;
+            color: var(--text);
+
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* Üst menü */
+
+        .top-bar {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar-content {
+            width: 90%;
+            max-width: 1240px;
+            min-height: 76px;
+            margin: 0 auto;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 12px;
+            height: 36px;
+
+            background-color: var(--primary);
+            border-radius: 3px;
+        }
+
+        .brand-title {
+            margin: 0;
+
+            color: var(--dark);
+
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .brand-subtitle {
+            display: block;
+            margin-top: 3px;
+
+            color: var(--muted);
+
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-link {
+            min-height: 42px;
+            padding: 10px 16px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--dark);
+
+            font-size: 14px;
+            font-weight: 600;
+
+            transition:
+                    border-color 0.2s ease,
+                    background-color 0.2s ease,
+                    color 0.2s ease;
+        }
+
+        .header-link:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .header-link.active {
+            border-color: var(--primary);
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Ana sayfa */
+
+        .page {
+            width: 90%;
+            max-width: 1240px;
+            margin: 42px auto;
+        }
+
+        .dashboard-panel {
+            padding: 42px;
+
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+
+            box-shadow: var(--shadow);
+        }
+
+        .section-label {
+            margin-bottom: 12px;
+
+            color: var(--primary);
+
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .title {
+            margin: 0;
+
+            color: var(--dark);
+
+            font-size: 38px;
+            font-weight: 700;
+        }
+
+        .description {
+            max-width: 760px;
+            margin: 14px 0 36px;
+
+            color: var(--muted);
+
+            font-size: 17px;
+            line-height: 1.65;
+        }
+
+        /* İstatistik kartları */
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .metric-card {
+            position: relative;
+            overflow: hidden;
+
+            min-height: 310px;
+            padding: 30px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+
+            border: 1px solid var(--border);
+            border-radius: 11px;
+
+            background-color: var(--surface);
+
+            transition:
+                    border-color 0.2s ease,
+                    box-shadow 0.2s ease,
+                    transform 0.2s ease;
+        }
+
+        .metric-card::before {
+            content: "";
+
+            position: absolute;
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 4px;
+
+            background-color: var(--primary);
+        }
+
+        .metric-card:hover {
+            border-color: rgba(180, 59, 121, 0.45);
+            box-shadow: var(--card-shadow);
+            transform: translateY(-3px);
+        }
+
+        .metric-card-top {
+            width: 100%;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+
+            margin-bottom: 24px;
+        }
+
+        .metric-category {
+            display: block;
+            margin-bottom: 8px;
+
+            color: var(--muted);
+
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .metric-number {
+            display: block;
+
+            color: var(--primary);
+
+            font-size: 58px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .metric-icon {
+            width: 54px;
+            height: 54px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 10px;
+
+            background-color: var(--primary-light);
+            color: var(--primary);
+
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .metric-label {
+            display: block;
+            margin-bottom: 9px;
+
+            color: var(--dark);
+
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .metric-description {
+            display: block;
+
+            color: var(--muted);
+
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .feature-list {
+            margin: 22px 0 0;
+            padding: 0;
+
+            display: grid;
+            gap: 10px;
+
+            list-style: none;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+
+            color: var(--text);
+
+            font-size: 14px;
+        }
+
+        .feature-dot {
+            width: 7px;
+            height: 7px;
+
+            flex-shrink: 0;
+
+            border-radius: 50%;
+            background-color: var(--primary);
+        }
+
+        .primary-button {
+            width: fit-content;
+            min-height: 44px;
+            padding: 11px 18px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+
+            border: 1px solid var(--primary);
+            border-radius: 7px;
+
+            background-color: var(--primary);
+            color: white;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            transition:
+                    background-color 0.2s ease,
+                    border-color 0.2s ease,
+                    transform 0.2s ease;
+        }
+
+        .primary-button:hover {
+            border-color: var(--primary-dark);
+            background-color: var(--primary-dark);
+
+            transform: translateY(-1px);
+        }
+
+        .button-arrow {
+            font-size: 18px;
+        }
+
+
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            min-height: 42px;
+            padding: 7px 13px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--primary-light);
+        }
+
+        .user-name {
+            color: var(--dark);
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .user-role {
+            margin-top: 2px;
+
+            color: var(--primary);
+
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            min-height: 42px;
+            padding: 10px 16px;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background-color: var(--surface);
+            color: var(--dark);
+
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition:
+                    border-color 0.2s ease,
+                    background-color 0.2s ease,
+                    color 0.2s ease;
+        }
+
+        .logout-button:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        @media (max-width: 760px) {
+            .top-bar-content {
+                min-height: 90px;
+            }
+
+            .header-actions {
+                gap: 6px;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .header-link {
+                padding: 9px 11px;
+            }
+
+            .page {
+                margin: 24px auto;
+            }
+
+            .dashboard-panel {
+                padding: 26px;
+            }
+
+            .title {
+                font-size: 30px;
+            }
+
+            .description {
+                font-size: 15px;
+            }
+
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metric-card {
+                min-height: 290px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top-bar">
+
+    <div class="top-bar-content">
+
+        <div class="brand">
+
+            <div class="brand-mark"></div>
+
+            <div>
+                <h1 class="brand-title">
+                    Analysis Dashboard
+
+                    <span class="brand-subtitle">
+                        PLC ve üretim hattı izleme sistemi
+                    </span>
+                </h1>
+            </div>
+
+        </div>
+
+        <div class="header-actions">
+
+            <a class="header-link active"
+               th:href="@{/}">
+                Ana Sayfa
+            </a>
+
+            <a class="header-link"
+               th:href="@{/plcs}">
+                PLC Listesi
+            </a>
+
+            <a class="header-link"
+               th:href="@{/lines}">
+                Line Listesi
+            </a>
+
+            <a class="header-link"
+               th:href="@{/admin}"
+               sec:authorize="hasRole('ADMIN')">
+                Admin Paneli
+            </a>
+
+            <a class="header-link"
+               th:href="@{/account/change-password}"
+               sec:authorize="hasAnyRole('ADMIN', 'USER')">
+                Şifremi Değiştir
+            </a>
+
+            <div class="user-area">
+
+                <div class="user-info">
+
+                    <span class="user-name"
+                          sec:authentication="name">
+                        Kullanıcı
+                    </span>
+
+                    <span class="user-role"
+                          sec:authorize="hasRole('ADMIN')">
+                        ADMIN
+                    </span>
+
+                    <span class="user-role"
+                          sec:authorize="hasRole('USER')">
+                        USER
+                    </span>
+
+                </div>
+
+                <form class="logout-form"
+                      th:action="@{/logout}"
+                      method="post">
+
+                    <button class="logout-button"
+                            type="submit">
+                        Çıkış Yap
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
+
+<main class="page">
+
+    <section class="dashboard-panel">
+
+        <div class="section-label">
+            Genel Bakış
+        </div>
+
+        <h2 class="title">
+            Sistem Özeti
+        </h2>
+
+        <p class="description">
+            Sistemde kayıtlı PLC cihazlarını ve üretim hatlarını
+            görüntüleyebilir; güncel durum, barkod ve API işlem
+            sonuçlarına ilgili liste ekranlarından ulaşabilirsiniz.
+        </p>
+
+        <div class="metric-grid">
+
+            <!-- PLC kartı -->
+
+            <article class="metric-card">
+
+                <div class="metric-card-top">
+
+                    <div class="metric-header">
+
+                        <div>
+                            <span class="metric-category">
+                                Sistemde kayıtlı
+                            </span>
+
+                            <span class="metric-number"
+                                  th:text="${plcCount}">
+                                0
+                            </span>
+                        </div>
+
+                        <div class="metric-icon">
+                            PLC
+                        </div>
+
+                    </div>
+
+                    <span class="metric-label">
+                        PLC Cihazları
+                    </span>
+
+                    <span class="metric-description">
+                        PLC cihazlarının IP adreslerini, güncel durumlarını
+                        ve son durum zamanlarını görüntüleyin.
+                    </span>
+
+                    <ul class="feature-list">
+
+                        <li class="feature-item">
+                            <span class="feature-dot"></span>
+                            PLC ID ve IP adresi
+                        </li>
+
+                        <li class="feature-item">
+                            <span class="feature-dot"></span>
+                            Güncel ACTIVE / PASSIVE durumu
+                        </li>
+
+                        <li class="feature-item">
+                            <span class="feature-dot"></span>
+                            Son durum zamanı
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                <a class="primary-button" th:href="@{/plcs}">
+                    PLC Listesini Gör
+                    <span class="button-arrow">→</span>
+                </a>
+
+            </article>
+
+            <!-- Line kartı -->
+
+            <article class="metric-card">
+
+                <div class="metric-card-top">
+
+                    <div class="metric-header">
+
+                        <div>
+                            <span class="metric-category">
+                                Sistemde kayıtlı
+                            </span>
+
+                            <span class="metric-number"
+                                  th:text="${lineCount}">
+                                0
+                            </span>
+                        </div>
+
+                        <div class="metric-icon">
+                            LN
+                        </div>
+
+                    </div>
+
+                    <span class="metric-label">
+                        Üretim Hatları
+                    </span>
+
+                    <span class="metric-description">
+                        Üretim hatlarının çalışma durumlarını, barkod
+                        sayılarını ve detaylı işlem kayıtlarını görüntüleyin.
+                    </span>
+
+                    <ul class="feature-list">
+
+                        <li class="feature-item">
+                            <span class="feature-dot"></span>
+                            Güncel RUN / STOP durumu
+                        </li>
+
+                        <li class="feature-item">
+                            <span class="feature-dot"></span>
+                            Line bazlı toplam barkod sayısı
+                        </li>
+
+                        <li class="feature-item">
+                            <span class="feature-dot"></span>
+                            Barkod ve API sonuç detayları
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                <a class="primary-button" th:href="@{/lines}">
+                    Line Listesini Gör
+                    <span class="button-arrow">→</span>
+                </a>
+
+            </article>
+
+        </div>
+
+
+    </section>
+
+</main>
+
+</body>
+</html>
